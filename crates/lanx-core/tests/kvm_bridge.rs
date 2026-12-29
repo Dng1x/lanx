@@ -18,8 +18,8 @@ use lanx_proto::kvm_capture::{
 use lanx_proto::mock::{InMemoryMeshHub, VirtualPlatform};
 use lanx_proto::rpc::{
     ClipboardFormat, ClipboardPayload, DeviceInfoSnapshot, DisplayInfo, ExecRequest, ExecResult,
-    GatewayEvent, InputInjectStep, KvmFocusRequest, ScreenshotData, TailInputEventsRequest,
-    TelemetryEventKind,
+    GatewayEvent, InputInjectStep, KvmFocusRequest, PatchConfigRequest, ScreenshotData,
+    TailInputEventsRequest, TelemetryEventKind,
 };
 use lanx_proto::wire::{msg_type, KvmFrame, KvmOp, ResetReason, ScreenEdge};
 use lanx_proto::{
@@ -255,6 +255,80 @@ async fn setup_two_node_kvm() -> (
     (
         tmp, hub, win_id, mac_id, win_engine, mac_engine, win_plat, mac_plat,
     )
+}
+
+#[tokio::test]
+async fn exact_node_id_neighbor_loses_focus_and_blocks_reentry_when_unavailable() {
+    let tmp = TempDir::new().unwrap();
+    let hub = InMemoryMeshHub::new();
+    let local = NodeId::new_random();
+    let peer = NodeId::new_random();
+    let mesh = hub.add_node(local, "host", PlatformKind::Windows, CapabilitySet::new());
+    let _remote = hub.add_node(peer, "tablet", PlatformKind::Android, CapabilitySet::new());
+    let platform = Arc::new(CapturingTestPlatform::new(PlatformKind::Windows));
+    let mut cfg = LanxConfig::initialized();
+    cfg.kvm.edge_dwell_ms = 0;
+    cfg.kvm
+        .topology
+        .neighbors
+        .insert("bottom".into(), peer.to_string());
+    let host = LanxEngine::start(tmp.path().join("host.toml"), cfg, mesh, platform.clone())
+        .await
+        .unwrap();
+    let bridge = host.kvm_bridge();
+    let push_bottom = || CapturedInputEvent::MouseMoveRel {
+        dx: 0,
+        dy: 8,
+        abs_x: 960,
+        abs_y: 1439,
+        mono_us: now_mono_us(),
+    };
+    let policy = |enabled: bool, kvm_enabled: bool| PatchConfigRequest {
+        device: "self".into(),
+        dry_run: false,
+        patch: serde_json::json!({
+            "peers": { (peer.to_string()): { "enabled": enabled, "kvm_enabled": kvm_enabled } }
+        }),
+    };
+
+    for disabled in [Some(policy(false, true)), Some(policy(true, false)), None] {
+        host.patch_config(policy(true, true)).await.unwrap();
+        let mut events = host.subscribe_gateway_events();
+        platform.emit_captured(push_bottom());
+        tokio::time::timeout(Duration::from_secs(2), async {
+            loop {
+                if let GatewayEvent::KvmFocusChanged { active_target } =
+                    events.recv().await.unwrap()
+                {
+                    assert_eq!(active_target, peer.to_string());
+                    break;
+                }
+            }
+        })
+        .await
+        .expect("connected peer should accept the bottom edge crossing");
+        assert!(host.kvm_gate().is_remote());
+        assert_eq!(platform.cursor_captured_history().last(), Some(&true));
+
+        if let Some(patch) = disabled {
+            host.patch_config(patch).await.unwrap();
+        } else {
+            hub.remove_node(peer);
+            // A refresh can observe the disconnect before the event loop does.
+            bridge.refresh_topology_peers_only().await;
+        }
+        let kvm = bridge.kvm_engine();
+        assert!(kvm
+            .resolved_screens()
+            .iter()
+            .all(|s| s.owner == ScreenOwner::Local));
+        assert!(kvm.active_peer().is_none());
+        assert_eq!(host.kvm().active_target(), "self");
+        assert_eq!(platform.cursor_captured_history().last(), Some(&false));
+        assert!(kvm.process_captured_event(local, push_bottom()).is_empty());
+        assert_eq!(host.kvm_gate().mode(), KvmGateMode::Local);
+    }
+    host.shutdown();
 }
 
 #[tokio::test]

@@ -42,6 +42,16 @@ Most cross-device KVM / file / audio suites try to be shrink-wrapped consumer so
 
 ---
 
+## Embedded Web Console Preview
+
+Zero-build offline Neo-Brutalist console embedded directly inside the single Rust binary (`http://127.0.0.1:52691/`), shown below with synthetic RFC 5737 preview data:
+
+![LANX Topology & Device Management Console](docs/assets/console-topology.png)
+
+![LANX Multi-Device Audio Mixer Console](docs/assets/console-audio-mixer.png)
+
+---
+
 ## Security Model & Network Boundary (Read Before Running)
 
 > **IMPORTANT**: `LANX` is designed strictly for **trusted private LANs** (home Wi-Fi/Ethernet) or **private authenticated overlays** (Tailscale/WireGuard). **Never expose port `52690` or `52691` to the public Internet**, and do not run it on untrusted public Wi-Fi.

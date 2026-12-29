@@ -5,6 +5,8 @@
     Use a dedicated, administrator-writable directory under Program Files.
     HKCU and the shortcuts belong to the user running this script. Launch LANX
     afterwards from Explorer so it does not inherit an elevated console.
+.PARAMETER AndroidBinary
+    Optional Android ARM64 binary. Defaults to the workspace musl release build.
 .EXAMPLE
     .\scripts\install-windows-uiaccess.ps1 -ConfigPath 'C:\Lanx\config.toml'
 #>
@@ -17,7 +19,8 @@ param(
     [string]$MtPath,
     [switch]$ForceStop,
     [switch]$SkipAutostart,
-    [switch]$SkipShortcuts
+    [switch]$SkipShortcuts,
+    [string]$AndroidBinary
 )
 
 Set-StrictMode -Version Latest
@@ -92,6 +95,12 @@ $files = [ordered]@{
     'lanx-tray.exe' = Join-Path $LanxRelease 'lanx-tray.exe'
     'lanx.exe' = Join-Path $LanxRelease 'lanx.exe'
     'lanx.ico' = $LanxIcon
+}
+if (-not $PSBoundParameters.ContainsKey('AndroidBinary')) {
+    $AndroidBinary = Join-Path $LanxRoot 'target\aarch64-unknown-linux-musl\release\lanx'
+}
+if ($AndroidBinary -and (Test-Path -LiteralPath $AndroidBinary -PathType Leaf)) {
+    $files['lanx-android-arm64'] = (Get-Item -LiteralPath $AndroidBinary).FullName
 }
 if (-not $MtPath) { $MtPath = Find-LanxManifestTool }
 foreach ($source in @($MtPath, $manifest) + @($files.Values)) {

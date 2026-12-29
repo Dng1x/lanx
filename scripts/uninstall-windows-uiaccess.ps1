@@ -47,7 +47,7 @@ Set-LanxLaunchers @launchers
 
 # Never recursively delete a caller-supplied directory.
 if (Test-Path -LiteralPath $InstallDir -PathType Container) {
-    foreach ($name in 'lanx-tray.exe', 'lanx.exe', 'lanx.ico') {
+    foreach ($name in 'lanx-tray.exe', 'lanx.exe', 'lanx.ico', 'lanx-android-arm64') {
         [IO.File]::Delete((Join-Path $InstallDir $name))
     }
     if (Get-ChildItem -LiteralPath $InstallDir -Force) {

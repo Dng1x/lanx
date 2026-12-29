@@ -431,7 +431,11 @@ pids="$(lanx_pids)"
 if [ -z "$pids" ]; then
     subcommand=daemon
     {BINARY_PATH} daemon --help >/dev/null 2>&1 || subcommand=up
-    nohup {BINARY_PATH} "$subcommand" --config {CONFIG_PATH} >/data/local/tmp/lanx.log 2>&1 </dev/null &
+    if command -v setsid >/dev/null 2>&1; then
+        setsid nohup {BINARY_PATH} "$subcommand" --config {CONFIG_PATH} >/data/local/tmp/lanx.log 2>&1 </dev/null &
+    else
+        nohup {BINARY_PATH} "$subcommand" --config {CONFIG_PATH} >/data/local/tmp/lanx.log 2>&1 </dev/null &
+    fi
     pid=$!
     sleep 0.2
     kill -0 "$pid" 2>/dev/null || exit 1

@@ -434,6 +434,10 @@ impl TopologyEngine {
                     y = translate_axis(y, previous.y, screen.y);
                 }
                 self.remote_cursor = screen.clamp(x, y);
+            } else {
+                self.active_owner = ScreenOwner::Local;
+                self.active_display_idx = primary_local.display_index;
+                self.remote_cursor = (0, 0);
             }
         }
     }
@@ -808,23 +812,22 @@ impl TopologyEngine {
         if sel.is_empty() || sel.eq_ignore_ascii_case("self") || sel.eq_ignore_ascii_case("local") {
             return Some(ScreenOwner::Local);
         }
-        if let Some(local_id) = self.local_node_id {
-            if sel.parse::<NodeId>().ok() == Some(local_id) {
+        // Saved IDs can outlive a connection or a policy change. Never fall
+        // through to name matching when an exact ID is absent.
+        if let Ok(id) = sel.parse::<NodeId>() {
+            if Some(id) == self.local_node_id {
                 return Some(ScreenOwner::Local);
             }
+            return self
+                .peers
+                .iter()
+                .find(|peer| peer.node_id == id)
+                .map(|peer| ScreenOwner::Remote(peer.node_id));
         }
         if !self.local_device_name.is_empty()
             && self.local_device_name.eq_ignore_ascii_case(sel)
         {
             return Some(ScreenOwner::Local);
-        }
-
-        // Exact NodeId match
-        if let Ok(parsed) = sel.parse::<NodeId>() {
-            if let Some(peer) = self.peers.iter().find(|p| p.node_id == parsed) {
-                return Some(ScreenOwner::Remote(peer.node_id));
-            }
-            return Some(ScreenOwner::Remote(parsed));
         }
 
         // Case-insensitive exact device_name match
@@ -933,6 +936,62 @@ fn detect_pushed_edges(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn check_bottom_peer_lifecycle(mut cfg: LanxConfig, id: NodeId) {
+        cfg.kvm.edge_dwell_ms = 0;
+        let peer = TopologyPeer {
+            node_id: id,
+            device_name: "tablet".into(),
+            platform: PlatformKind::Android,
+            displays: Vec::new(),
+        };
+        let mut topo = TopologyEngine::new(&cfg);
+        let assert_local = |topo: &mut TopologyEngine| {
+            assert_eq!(topo.screens().len(), 1);
+            assert_eq!(topo.screens()[0].owner, ScreenOwner::Local);
+            assert_eq!(topo.active_owner(), ScreenOwner::Local);
+            assert_eq!(topo.detect_approaching_neighbor(960, 1079, 0, 8, 180), None);
+            assert!(topo.check_local_edge(960, 1079, 0, 8, 100_000).is_none());
+            assert_eq!(topo.active_owner(), ScreenOwner::Local);
+        };
+        assert_local(&mut topo);
+        for _ in 0..2 {
+            topo.sync_peers(&cfg, &[], std::slice::from_ref(&peer));
+            assert_eq!(topo.screens().len(), 2);
+            let crossing = topo.check_local_edge(960, 1079, 0, 8, 200_000).unwrap();
+            assert_eq!(crossing.to, ScreenOwner::Remote(id));
+            assert_eq!(topo.active_owner(), ScreenOwner::Remote(id));
+
+            topo.sync_peers(&cfg, &[], &[]);
+            assert_local(&mut topo);
+        }
+    }
+
+    #[test]
+    fn bottom_node_id_neighbor_requires_a_connected_peer() {
+        let id = NodeId::new_random();
+        let mut cfg = LanxConfig::default();
+        cfg.kvm
+            .topology
+            .neighbors
+            .insert("bottom".into(), id.to_string());
+        check_bottom_peer_lifecycle(cfg, id);
+    }
+
+    #[test]
+    fn explicit_node_id_screen_requires_a_connected_peer() {
+        let id = NodeId::new_random();
+        let mut cfg = LanxConfig::default();
+        cfg.kvm.topology.screens.push(ScreenRect {
+            device: id.to_string(),
+            display_index: 0,
+            x: 0,
+            y: 1080,
+            width: 1920,
+            height: 1080,
+        });
+        check_bottom_peer_lifecycle(cfg, id);
+    }
 
     #[test]
     fn approaching_neighbor_requires_local_motion_toward_a_connected_edge() {

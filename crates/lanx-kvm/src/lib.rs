@@ -181,19 +181,17 @@ impl KvmEngine {
 
     /// Synchronizes local display geometry and connected peer metadata into the 2D topology engine.
     pub fn update_topology_peers(&self, local_displays: &[DisplayInfo], peers: &[TopologyPeer]) {
-        {
-            let mut known = self.known_peers.write().expect("kvm known_peers lock");
-            known.clear();
-            for p in peers {
-                known.insert(
-                    p.node_id,
-                    PeerTargetInfo {
-                        node_id: p.node_id,
-                        device_name: p.device_name.clone(),
-                        platform: p.platform.clone(),
-                    },
-                );
-            }
+        let mut known = self.known_peers.write().expect("kvm known_peers lock");
+        known.clear();
+        for p in peers {
+            known.insert(
+                p.node_id,
+                PeerTargetInfo {
+                    node_id: p.node_id,
+                    device_name: p.device_name.clone(),
+                    platform: p.platform.clone(),
+                },
+            );
         }
         let cfg = self.config.read().expect("kvm config lock").clone();
         self.topology
@@ -297,6 +295,7 @@ impl KvmEngine {
 
     /// Programmatically switches KVM focus to `target` (`None` = `"self"`), cleanly draining
     /// held inputs and emitting `LeaveScreen` / `EnterScreen` frames and cursor capture toggles.
+    /// Returns no actions if the requested peer is no longer eligible for KVM.
     pub fn switch_focus_to(
         &self,
         source_device: NodeId,
@@ -304,6 +303,13 @@ impl KvmEngine {
         edge: ScreenEdge,
         entry_norm_pos: u16,
     ) -> Vec<KvmAction> {
+        let known = self.known_peers.read().expect("kvm known_peers lock");
+        if target
+            .as_ref()
+            .is_some_and(|p| !known.contains_key(&p.node_id))
+        {
+            return Vec::new();
+        }
         let entry_edge = if edge == ScreenEdge::Hotkey {
             ScreenEdge::Hotkey
         } else {
@@ -675,20 +681,7 @@ impl KvmEngine {
                         .expect("kvm topology lock")
                         .advance_remote_cursor(curve_out.dx_out, curve_out.dy_out, mono_us);
                     if let Some(trans) = transition {
-                        let next_target = match trans.to {
-                            ScreenOwner::Local => None,
-                            ScreenOwner::Remote(next_id) => Some(self.lookup_peer_info(next_id)),
-                        };
-                        return self.switch_focus_internal(
-                            source_device,
-                            next_target,
-                            trans.exit_edge,
-                            trans.entry_edge,
-                            trans.entry_norm_pos,
-                            trans.target_display_idx,
-                            Some(trans.entry_pixel),
-                            Some(mono_us),
-                        );
+                        return self.switch_on_edge(source_device, trans, mono_us);
                     }
 
                     let tid = self.next_trace_id();
@@ -757,19 +750,7 @@ impl KvmEngine {
                         (transition, approaching_peer)
                     };
                     if let Some(trans) = transition {
-                        if let ScreenOwner::Remote(peer_id) = trans.to {
-                            let peer_info = self.lookup_peer_info(peer_id);
-                            return self.switch_focus_internal(
-                                source_device,
-                                Some(peer_info),
-                                trans.exit_edge,
-                                trans.entry_edge,
-                                trans.entry_norm_pos,
-                                trans.target_display_idx,
-                                Some(trans.entry_pixel),
-                                Some(mono_us),
-                            );
-                        }
+                        return self.switch_on_edge(source_device, trans, mono_us);
                     }
                     if let Some(peer_id) = approaching_peer {
                         let mut last = self.last_prewake_us.lock().expect("kvm prewake lock");
@@ -903,6 +884,36 @@ impl KvmEngine {
                 }]
             }
         }
+    }
+
+    fn switch_on_edge(
+        &self,
+        source_device: NodeId,
+        trans: EdgeTransition,
+        mono_us: u64,
+    ) -> Vec<KvmAction> {
+        // A refresh may have removed the destination since edge detection.
+        // Keep membership stable until the new focus and gate are committed.
+        let known = self.known_peers.read().expect("kvm known_peers lock");
+        let target = match trans.to {
+            ScreenOwner::Local => None,
+            ScreenOwner::Remote(id) => {
+                let Some(peer) = known.get(&id) else {
+                    return Vec::new();
+                };
+                Some(peer.clone())
+            }
+        };
+        self.switch_focus_internal(
+            source_device,
+            target,
+            trans.exit_edge,
+            trans.entry_edge,
+            trans.entry_norm_pos,
+            trans.target_display_idx,
+            Some(trans.entry_pixel),
+            Some(mono_us),
+        )
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1557,6 +1568,26 @@ mod tests {
     }
 
     #[test]
+    fn peer_removed_between_edge_detection_and_focus_change_cannot_capture_input() {
+        let source = NodeId::new_random();
+        let id = NodeId::new_random();
+        let engine = setup_win_mac_engine(id, true);
+        let peer = engine.lookup_peer_info(id);
+        let crossing = {
+            let mut topo = engine.topology.lock().unwrap();
+            assert!(topo.check_local_edge(2559, 720, 5, 0, 100_000).is_none());
+            topo.check_local_edge(2559, 720, 5, 0, 140_000).unwrap()
+        };
+        engine.update_topology_peers(&[], &[]);
+        assert!(engine.switch_on_edge(source, crossing, 140_000).is_empty());
+        assert!(engine
+            .switch_focus_to(source, Some(peer), ScreenEdge::Hotkey, 32768)
+            .is_empty());
+        assert_eq!(engine.active_target(), "self");
+        assert!(!engine.gate().is_remote());
+    }
+
+    #[test]
     fn captured_mouse_throttles_prewake_and_uses_configured_transport_for_entry() {
         let source = NodeId::new_random();
         let mac = NodeId::new_random();
@@ -1710,13 +1741,18 @@ mod tests {
             (opt_out, "A", key::A, "sample"),
         ] {
             let engine = KvmEngine::new(cfg);
-            engine.switch_focus_to(
-                source,
-                Some(PeerTargetInfo {
+            engine.update_topology_peers(
+                &[],
+                &[TopologyPeer {
                     node_id: target,
                     device_name: "test-mac".into(),
                     platform: PlatformKind::Macos,
-                }),
+                    displays: Vec::new(),
+                }],
+            );
+            engine.switch_focus_to(
+                source,
+                Some(engine.lookup_peer_info(target)),
                 ScreenEdge::Hotkey,
                 32768,
             );

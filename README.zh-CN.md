@@ -39,6 +39,16 @@
 
 ---
 
+## 内嵌 Web 控制台预览
+
+零构建、纯离线的新粗野主义（Neo-Brutalism）控制台，直接内嵌于单个 Rust 二进制中（`http://127.0.0.1:52691/`，下图为纯虚拟演示数据渲染）：
+
+![LANX 拓扑与设备管理控制台](docs/assets/console-topology.png)
+
+![LANX 多设备音频混音台](docs/assets/console-audio-mixer.png)
+
+---
+
 ## 安全模型与内网边界（使用前必读）
 
 > **重要声明**：`LANX` **仅限在受信任的私有局域网**（如家庭 Wi-Fi / 有线内网）或 **私有加密组网**（如 Tailscale / WireGuard）内使用。**严禁将 `52690`（Mesh）或 `52691`（本地 Web/MCP 网关）映射到公网**，也不建议在咖啡馆、酒店、开放校园网等不可信公共 Wi-Fi 上运行（尤其切勿在公共网络开启 Android 无线调试 ADB）。

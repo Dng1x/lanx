@@ -21,7 +21,7 @@ use lanx_proto::rpc::{DeviceInfoSnapshot, DisplayInfo, GatewayEvent};
 use lanx_proto::wire::{KvmFrame, KvmOp, ScreenEdge, KVM_FLAG_KEEP_AWAKE};
 use lanx_proto::{
     IncomingKvmFrame, KvmBackend, LanxConfig, LanxError, MeshEvent, MeshTransport, NodeId,
-    PlatformAdapter, PlatformKind, ResetReason,
+    PeerConnectionInfo, PlatformAdapter, PlatformKind, ResetReason,
 };
 
 use crate::config_store::ConfigStore;
@@ -232,12 +232,17 @@ impl KvmBridge {
     /// `peer_info_cache` (fast, non-blocking, safe to call on peer connect/disconnect/device.info).
     pub async fn refresh_topology_peers_only(&self) {
         let connected = self.mesh.connected_peers().await;
+        let actions = self.sync_topology_peers(&connected);
+        self.execute_actions(actions).await;
+    }
+
+    fn sync_topology_peers(&self, connected: &[PeerConnectionInfo]) -> Vec<KvmAction> {
         let (cfg, _) = self.config_store.snapshot();
         // Keep both snapshots current until the rebuild is applied.
         let local_displays = self.local_displays.read().expect("local_displays lock");
         let cache = self.peer_info_cache.read().expect("peer info cache lock");
         let peers: Vec<TopologyPeer> = connected
-            .into_iter()
+            .iter()
             .filter_map(|p| {
                 let info = cache.get(&p.node_id);
                 let name = info.map_or(p.device_name.as_str(), |info| info.device_name.as_str());
@@ -245,7 +250,7 @@ impl KvmBridge {
                 (policy.enabled && policy.kvm_enabled).then(|| TopologyPeer {
                     node_id: p.node_id,
                     device_name: name.to_owned(),
-                    platform: p.platform,
+                    platform: p.platform.clone(),
                     displays: info.map(|info| info.displays.clone()).unwrap_or_default(),
                 })
             })
@@ -253,6 +258,26 @@ impl KvmBridge {
 
         self.kvm_engine
             .update_topology_peers(&local_displays, &peers);
+
+        // A refresh can see a lost peer before PeerDisconnected arrives.
+        // Check membership, since a hotkey target need not have a screen.
+        let Some(active) = self.kvm_engine.active_peer() else {
+            return Vec::new();
+        };
+        if !connected.iter().any(|p| p.node_id == active.node_id) {
+            return self
+                .kvm_engine
+                .handle_peer_disconnected(self.mesh.local_node_id(), active.node_id);
+        }
+        if !cfg.kvm.enabled || !peers.iter().any(|p| p.node_id == active.node_id) {
+            return self.kvm_engine.switch_focus_to(
+                self.mesh.local_node_id(),
+                None,
+                ScreenEdge::Hotkey,
+                32768,
+            );
+        }
+        Vec::new()
     }
 
     /// Handles hot-reloaded configuration changes for KVM.
@@ -260,12 +285,8 @@ impl KvmBridge {
         if !self.same_kvm_instance {
             self.kvm_engine.apply_config(cfg);
         }
-        if let Some(peer) = self.kvm_engine.active_peer() {
-            let policy = cfg.effective_peer_policy(&peer.node_id.to_string(), &peer.device_name);
-            if !cfg.kvm.enabled || !policy.enabled || !policy.kvm_enabled {
-                let _ = self.switch_focus(None).await;
-            }
-        }
+        // Apply peer policy before a potentially slow platform display query.
+        self.refresh_topology_peers_only().await;
         self.refresh_topology().await;
 
         if cfg.kvm.enabled {
@@ -318,9 +339,13 @@ impl KvmBridge {
             self.refresh_topology_peers_only().await;
         }
         let local_id = self.mesh.local_node_id();
+        let requested = target.as_ref().map(|peer| peer.node_id);
         let actions =
             self.kvm_engine
                 .switch_focus_to(local_id, target, ScreenEdge::Hotkey, 32768);
+        if let Some(id) = requested.filter(|_| actions.is_empty()) {
+            return Err(LanxError::device_not_found(&id.to_string()));
+        }
         self.execute_actions(actions).await;
         Ok(self.kvm_engine.active_target())
     }
