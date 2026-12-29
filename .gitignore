@@ -1,0 +1,63 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# LANX configuration and local overrides
+config.toml
+config.toml.*
+lanx.toml
+lanx.toml.*
+!.cargo/config.toml
+*.local.toml
+*.private.toml
+.env
+.env.*
+!.env.example
+
+# LANX runtime state and transfers
+identity.key
+identity.tmp
+api.token
+known_peers.json
+peers_cache.json
+peers_cache.json.tmp
+vfs-cache-*.msgpack
+outbox/
+.lanx_trash/
+.lanx-transfer-*
+*.lanx.part
+.lanx-test-*
+
+# Temporary files, logs, and backups
+*.tmp
+.tmp*
+logs/
+*.log
+*.log.*
+*.bak
+*.bak-*
+
+# Credentials and certificates
+*.key
+*.pem
+*.pfx
+*.p12
+*.cer
+*.crt
+*.der
+*.token
+adbkey
+adbkey.pub
+
+# Captures
+*.mcap
+*.pcap
+*.pcapng
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

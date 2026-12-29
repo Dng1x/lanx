@@ -1,0 +1,17 @@
+[package]
+name = "lanx-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+axum.workspace = true
+http.workspace = true
+mime_guess.workspace = true
+rust-embed.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+http-body-util.workspace = true
+tokio.workspace = true
+tower.workspace = true

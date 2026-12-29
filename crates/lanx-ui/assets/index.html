@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="lanx-session" content="__LANX_SESSION_TOKEN__" />
+  <title>LANX 控制中心</title>
+  <link rel="icon" type="image/png" sizes="256x256" href="/assets/favicon.png" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 16v-5a9 9 0 0 1 18 0v5M3 13h5v8H5l-2-2zM21 13h-5v8h3l2-2z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><path d="M3 4h7v8H3z M14 4h7v4h-7z M3 16h7v4H3z M14 12h7v8h-7z"/></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><path d="M5 5h14l3 9v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4z M2 14h20 M6 17h.1 M9.5 17h.1"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3M7 7a2.5 2.5 0 1 1 5 0 2.5 2.5 0 1 1-5 0M13 17a2.5 2.5 0 1 1 5 0 2.5 2.5 0 1 1-5 0"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path id="wave" d="M2 12h5V5h5v14h5v-7h5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13.4A9 9 0 0 1 10.6 3.1 9 9 0 1 0 20.9 13.4Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20.5 4v6h-6M3.5 20v-6h6M20 10a8.4 8.4 0 0 0-15.6-1.5M4 14a8.4 8.4 0 0 0 15.6 1.5"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4m0 6v4q0 2-2 2h-4m-6 0H5q-2 0-2-2v-4 M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></symbol>
+    <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 5l-6 6 6 6M3 11h12q6 0 6 6v2"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><path d="M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2zM8 21h8m-4-4v4"/></symbol>
+    <symbol id="i-devices" viewBox="0 0 24 24"><path d="M14 17H4q-2 0-2-2V6q0-2 2-2h13q2 0 2 2v1M6 21h7m-3-4v4M16 9h5q1 0 1 1v10q0 1-1 1h-5q-1 0-1-1V10q0-1 1-1zM18 18.5h1"/></symbol>
+    <symbol id="i-topology" viewBox="0 0 24 24"><path d="M8 8h8v7H8zM12 2v3m0 13v4M2 11.5h3m14 0h3M5 7V5h2m10 0h2v2M5 16v2h2m10 0h2v-2"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18M6 9l-3 3 3 3m12-6 3 3-3 3M9 6l3-3 3 3m-6 12 3 3 3-3"/></symbol>
+    <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M3 13l3-9h12l3 9v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l1.5 3h5l1.5-3h5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 11l7-7 7 7M12 4v16"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 7h17l-4-4m5 14H4l4 4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M4 16V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10M2 17h20l-1 2q-.5 1-2 1H5q-1.5 0-2-1z"/></symbol>
+    <symbol id="i-tablet" viewBox="0 0 24 24"><path d="M6 2.5h12q2 0 2 2v15q0 2-2 2H6q-2 0-2-2v-15q0-2 2-2zM11 18.5h2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2zM10 5h4M11 19h2"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10m-5-7a9 9 0 1 0 10 0"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><path d="M5 9a7 7 0 1 1 14 0v6a7 7 0 1 1-14 0zM12 6v4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M8 5H6Q4 5 4 7v13q0 2 2 2h12q2 0 2-2V7q0-2-2-2h-2M8 3q0-1 1-1h6q1 0 1 1v3q0 1-1 1H9q-1 0-1-1zM8 12h8m-8 4h6"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2zM6 9l3 3-3 3m6 0h5"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3M2 12h20"/></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><path d="M3 16v4m6-9v9m6-13v13m6-17v17"/></symbol>
+    <symbol id="i-windows" viewBox="0 0 24 24">
+      <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>
+    </symbol>
+  </svg>
+  <header class="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">LX</span>
+      <div><strong>LANX</strong><span id="local-meta">正在连接本机…</span></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="控制中心页面">
+      <button type="button" id="tab-overview" role="tab" aria-selected="true" aria-controls="panel-overview" data-tab="overview">
+        <svg class="icon" aria-hidden="true"><use href="#i-layout"/></svg><span>总览与拓扑</span><span id="nav-peers" class="count" title="在线对端">—</span>
+      </button>
+      <button type="button" id="tab-storage" role="tab" aria-selected="false" aria-controls="panel-storage" data-tab="storage" tabindex="-1">
+        <svg class="icon" aria-hidden="true"><use href="#i-disk"/></svg><span>盘符与共享</span><span id="nav-drives" class="count" title="已挂载盘符">—</span>
+      </button>
+      <button type="button" id="tab-system" role="tab" aria-selected="false" aria-controls="panel-system" data-tab="system" tabindex="-1">
+        <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>系统与接入</span>
+      </button>
+      <button type="button" id="tab-tools" role="tab" aria-selected="false" aria-controls="panel-tools" data-tab="tools" tabindex="-1">
+        <svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg><span>工具与诊断</span>
+      </button>
+      <button type="button" id="tab-audio" role="tab" aria-selected="false" aria-controls="panel-audio" data-tab="audio" tabindex="-1">
+        <svg class="icon" aria-hidden="true"><use href="#i-headphones"/></svg><span>音频混音</span><span id="nav-audio" class="count" title="已接入音频流">—</span>
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="connection">
+        <span id="ws-status" class="pill pill-warn" role="status"><i class="dot"></i><span>重连中</span></span>
+        <span id="config-generation" class="count" title="配置版本">配置 —</span>
+      </div>
+      <div class="segments" id="theme-toggle" role="group" aria-label="外观主题">
+        <button type="button" data-theme-choice="light" aria-label="浅色主题" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>浅色</span></button>
+        <button type="button" data-theme-choice="dark" aria-label="深色主题" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg><span>深色</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="context">
+      <div class="frame context-row">
+        <div class="page-heading">
+          <h1 id="page-title">总览与拓扑</h1>
+          <p id="page-subtitle">安排屏幕位置，管理局域网设备</p>
+        </div>
+        <div class="header-controls">
+          <button type="button" id="kvm-toggle" aria-label="KVM 跨屏总开关" aria-pressed="false" disabled>
+            <span id="kvm-label">KVM 跨屏</span><span class="switch-track" aria-hidden="true"></span>
+          </button>
+          <div class="focus-controls">
+            <div class="focus-stamp"><svg class="icon" aria-hidden="true"><use href="#i-focus"/></svg><span class="focus-label">焦点</span><span id="focus-pill">—</span></div>
+            <button type="button" id="focus-reset" aria-label="焦点回本机" title="一键回本机" disabled><svg class="icon" aria-hidden="true"><use href="#i-return"/></svg><span>回本机</span></button>
+          </div>
+          <button type="button" id="overview-refresh" class="btn" aria-label="刷新总览与拓扑" title="刷新总览与拓扑"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="frame content">
+      <p id="overview-error" class="notice danger" role="alert" hidden></p>
+      <section id="panel-overview" class="panel" role="tabpanel" aria-labelledby="tab-overview">
+        <article class="card studio">
+          <div class="card-heading">
+            <div><h2><svg class="icon" aria-hidden="true"><use href="#i-topology"/></svg>空间布局</h2></div>
+            <div class="segments" role="group" aria-label="拓扑模式">
+              <button type="button" id="mode-neighbors" aria-pressed="true" disabled><svg class="icon" aria-hidden="true"><use href="#i-layout"/></svg>四向贴靠<span class="recommended">（推荐）</span></button>
+              <button type="button" id="mode-screens" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg>自由坐标</button>
+            </div>
+          </div>
+
+          <div id="neighbors-editor">
+            <div class="topology-stage" aria-label="四向贴靠布局">
+              <div id="edge-top" class="edge-slot edge-top" data-edge="top"></div>
+              <div id="edge-left" class="edge-slot edge-left" data-edge="left"></div>
+              <div id="local-screen" class="local-screen" data-platform="windows">
+                <div id="display-info">正在读取屏幕…</div>
+              </div>
+              <div id="edge-right" class="edge-slot edge-right" data-edge="right"></div>
+              <div id="edge-bottom" class="edge-slot edge-bottom" data-edge="bottom"></div>
+            </div>
+            <div id="device-dock" class="dock">
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-shelf"/></svg>未停靠设备区</h3>
+              <div id="dock-devices"></div>
+            </div>
+          </div>
+
+          <div id="screens-editor" hidden>
+            <canvas id="topology-canvas" aria-label="屏幕坐标布局"></canvas>
+            <div class="canvas-controls">
+              <p id="topology-coords" class="muted mono">拖动屏幕可吸附边缘。拖动空白处平移，滚轮缩放。</p>
+              <div class="row">
+                <select id="screen-device" aria-label="添加设备屏幕"></select>
+                <button type="button" id="screen-add" class="btn small">添加屏幕</button>
+                <button type="button" id="screen-remove" class="btn quiet small" disabled>移除选中屏幕</button>
+                <button type="button" id="screen-arrange" class="btn small">自动排布</button>
+                <button type="button" id="screen-fit" class="btn small">居中缩放</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <label class="check-row"><input type="checkbox" id="sync-remote" checked /> 保存时双向同步到所有在线设备</label>
+            <div class="row">
+              <span id="topology-dirty" class="pill pill-warn" hidden>布局未保存</span>
+              <button type="button" id="topology-save" class="btn primary" disabled><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>保存并同步布局</span></button>
+            </div>
+          </div>
+          <div id="topology-results" class="result-strip" aria-live="polite" hidden></div>
+        </article>
+
+        <section class="device-section" aria-labelledby="device-title">
+          <div class="section-heading">
+            <div class="row">
+              <h2 id="device-title"><svg class="icon" aria-hidden="true"><use href="#i-devices"/></svg>设备管理</h2>
+              <div id="peer-count" class="row">读取设备中</div>
+            </div>
+            <p>拖动文件到在线设备即可发送</p>
+          </div>
+          <div id="device-grid" class="device-grid"></div>
+        </section>
+      </section>
+
+      <section id="panel-storage" class="panel" role="tabpanel" aria-labelledby="tab-storage" hidden>
+        <article class="card">
+          <div class="card-heading">
+            <div><h2><svg class="icon" aria-hidden="true"><use href="#i-disk"/></svg>虚拟盘符挂载</h2><p id="available-drives" class="mono">正在读取可用盘符…</p></div>
+            <label class="switch"><input type="checkbox" id="vfs-enabled" role="switch" disabled /><span class="switch-track"></span><span>启用虚拟盘符挂载</span></label>
+          </div>
+          <div id="mount-dirty" class="notice warn" role="status" hidden>有未应用的盘符更改。</div>
+          <form id="mount-form">
+            <div class="table-wrap">
+              <table class="data-table mount-table">
+                <thead><tr><th>盘符</th><th>设备</th><th>卷标名称</th><th>自动挂载</th><th>实时运行状态</th><th>操作</th></tr></thead>
+                <tbody id="mount-rows"><tr><td colspan="6" class="empty">正在读取盘符配置…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="card-footer">
+              <button type="button" id="mount-add" class="btn" disabled><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>添加设备盘符</button>
+              <button type="submit" id="mount-save" class="btn primary" disabled>应用并立即生效（免重启）</button>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <section id="panel-system" class="panel" role="tabpanel" aria-labelledby="tab-system" hidden>
+
+        <div class="settings-grid startup">
+          <article class="card" aria-labelledby="autostart-title">
+            <div class="card-heading">
+              <h2 id="autostart-title"><svg class="icon" aria-hidden="true"><use href="#i-windows"/></svg>开机自启动</h2>
+              <span id="autostart-status" class="pill pill-muted" aria-live="polite">正在读取</span>
+            </div>
+            <div class="row">
+              <label class="switch"><input type="checkbox" id="autostart-enabled" role="switch" disabled /><span class="switch-track"></span><span>随 Windows 登录启动</span></label>
+              <button type="button" id="autostart-sync" class="btn small" hidden>同步路径</button>
+            </div>
+            <details id="autostart-details" hidden><summary>注册表命令</summary><pre id="autostart-command" class="output"></pre></details>
+          </article>
+          <article class="card" aria-labelledby="backup-title">
+            <div class="card-heading"><h2 id="backup-title"><svg class="icon" aria-hidden="true"><use href="#i-disk"/></svg>配置备份</h2></div>
+            <button type="button" id="config-export" class="btn">导出脱敏配置 (JSON)</button>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-heading"><h2 id="basics-title"><svg class="icon" aria-hidden="true"><use href="#i-power"/></svg>KVM 与防休眠</h2></div>
+          <form id="basics-form">
+            <fieldset id="basics-fields" disabled aria-labelledby="basics-title">
+              <div class="form-fields">
+                <label class="field">紧急回本机快捷键<input name="panic_hotkey" required /></label>
+                <label class="field">边缘停留延迟 (ms)<input name="edge_dwell_ms" type="number" min="0" max="4294967295" required /></label>
+                <label class="field">角落防误触死区 (px)<input name="corner_deadzone_px" type="number" min="0" max="4294967295" required /></label>
+                <label class="field">向对端广播活动防休眠<select name="broadcast_activity"><option value="">随平台默认</option><option value="true">启用</option><option value="false">关闭</option></select></label>
+                <label class="field">空闲判定阈值 (秒)<input name="activity_idle_threshold_secs" type="number" min="5" max="3600" required /></label>
+                <label class="field">脉冲间隔 (秒)<input name="pulse_interval_secs" type="number" min="5" max="300" required /></label>
+              </div>
+              <div class="row form-actions">
+                <label class="check-row"><input name="udp_fastpath" type="checkbox" /> 启用 UDP 低延迟通道</label>
+                <label class="check-row"><input name="only_on_ac_power" type="checkbox" /> 仅外接电源时生效</label>
+                <button type="submit" class="btn primary">保存运行设置</button>
+              </div>
+            </fieldset>
+          </form>
+        </article>
+
+        <article class="card">
+          <div class="card-heading">
+            <div><h2><svg class="icon" aria-hidden="true"><use href="#i-tablet"/></svg>Android 无线调试</h2><p>在 Android 设备上开启无线调试，通过 ADB 连接到本机。</p></div>
+            <button type="button" id="android-scan" class="btn"><svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>扫描局域网</button>
+          </div>
+          <div class="row">
+            <span id="adb-badge" class="pill pill-muted">ADB · 待扫描</span>
+            <span id="binary-badge" class="pill pill-muted">ARM64 二进制 · 待扫描</span>
+          </div>
+          <p id="adb-error" class="notice warn" hidden></p>
+          <div class="settings-grid android-grid">
+            <section class="settings-block" aria-labelledby="discover-title">
+              <h3 id="discover-title"><span class="step">01</span>扫描发现</h3>
+              <div id="android-discovery" class="discovery-list"><p class="muted">扫描后显示无线调试服务和已连接设备。</p></div>
+            </section>
+            <form id="wake-form" class="settings-block">
+              <h3><span class="step">02</span>唤醒与推送</h3>
+              <div class="form-fields">
+                <label class="field">连接地址 (IP:端口)<input name="addr" placeholder="192.168.1.20:5555" autocomplete="off" /></label>
+                <label class="field">或已连接 Serial<input name="serial" autocomplete="off" /></label>
+                <label class="field">设备名称（可选）<input name="device_name" placeholder="如 平板" /></label>
+                <label class="field">上方邻居设备<input name="neighbor_top" /></label>
+                <label class="field">同时分配盘符<select name="assign_drive" id="wake-drive"><option value="">不分配</option></select></label>
+                <label class="field">盘符卷标<input name="drive_label" placeholder="默认使用设备名" /></label>
+              </div>
+              <div class="row form-actions">
+                <label class="check-row"><input name="push_binary" type="checkbox" checked /> 推送/更新最新版 LANX 二进制</label>
+                <label class="check-row"><input name="sync_config" type="checkbox" checked /> 重建/同步集群配置</label>
+              </div>
+              <div class="row form-actions"><button type="submit" class="btn primary">一键唤醒并启动 LANX</button></div>
+              <div id="wake-result" class="notice" role="status" hidden></div>
+              <ol id="wake-steps" class="output steps" hidden></ol>
+            </form>
+          </div>
+          <details id="pair-details" class="settings-block standalone">
+            <summary><span class="step">03</span>首次配对新 Android 设备</summary>
+            <form id="pair-form">
+              <div class="form-fields">
+                <label class="field">配对地址 (IP:配对端口)<input name="addr" required autocomplete="off" /></label>
+                <label class="field">6 位配对码<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off" /></label>
+              </div>
+              <div class="row form-actions"><button type="submit" class="btn">开始配对</button></div>
+              <p id="pair-result" class="notice" role="status" hidden></p>
+            </form>
+          </details>
+        </article>
+
+        <article class="card" id="curve-panel">
+          <div class="card-heading"><div><h2><svg class="icon" aria-hidden="true"><use href="#i-mouse"/></svg>鼠标手感与热键映射</h2><p>为不同系统或单台设备设置移动增益和快捷键。</p></div></div>
+          <div class="curve-layout">
+            <div class="curve-chart">
+              <canvas id="curve-canvas" aria-label="输入速度与鼠标增益曲线"></canvas>
+              <p id="curve-readout" class="mono muted">将指针移到图中查看速度和增益。</p>
+            </div>
+            <form id="curve-form">
+              <fieldset id="curve-fields" disabled>
+                <div class="form-fields">
+                  <label class="field">应用目标<select id="curve-target" name="target"><option value="default">默认配置</option><option value="macos">macOS</option><option value="android">Android</option></select></label>
+                  <label class="field">曲线模式<select name="mode"><option value="linear">线性</option><option value="power">幂函数</option><option value="sigmoid">S 形</option></select></label>
+                  <label class="range-field"><span>基础增益 <output data-range="base_gain"></output></span><input name="base_gain" type="range" min="0.01" max="20" step="any" /></label>
+                  <label class="range-field"><span>加速系数 <output data-range="accel_factor"></output></span><input name="accel_factor" type="range" min="0" max="10" step="any" /></label>
+                  <label class="range-field"><span>加速指数 <output data-range="accel_exponent"></output></span><input name="accel_exponent" type="range" min="0.01" max="10" step="any" /></label>
+                  <label class="range-field"><span>速度阈值 <output data-range="speed_threshold"></output></span><input name="speed_threshold" type="range" min="0" max="25" step="any" /></label>
+                  <label class="range-field"><span>最大加速倍率 <output data-range="max_multiplier"></output></span><input name="max_multiplier" type="range" min="1" max="20" step="any" /></label>
+                  <label class="range-field"><span>纵向滚轮增益 <output data-range="scroll_gain_y"></output></span><input name="scroll_gain_y" type="range" min="0.01" max="20" step="any" /></label>
+                  <label class="field">热键映射方案<select name="hotkey_profile"><option value="">自动（按平台）</option><option value="win_to_mac">Windows → macOS</option><option value="desktop_to_android">桌面 → Android</option><option value="none">关闭内置映射</option></select></label>
+                  <label class="check-row"><input name="invert_scroll_y" type="checkbox" /> 反转纵向滚轮</label>
+                </div>
+                <div class="row form-actions"><button type="submit" class="btn primary">保存手感配置</button></div>
+              </fieldset>
+            </form>
+          </div>
+          <form id="rules-form" class="settings-block standalone">
+            <fieldset id="rules-fields" disabled>
+              <legend>自定义热键映射</legend>
+              <div class="table-wrap">
+                <table class="data-table rules-table">
+                  <thead><tr><th>规则名称</th><th>目标设备或平台</th><th>原快捷键</th><th>转换为</th><th>操作</th></tr></thead>
+                  <tbody id="hotkey-tbody"></tbody>
+                </table>
+              </div>
+              <div class="row form-actions"><button type="button" id="rule-add" class="btn"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>添加规则</button><button type="submit" class="btn primary">保存映射规则</button></div>
+            </fieldset>
+          </form>
+        </article>
+      </section>
+
+      <section id="panel-audio" class="panel" role="tabpanel" aria-labelledby="tab-audio" hidden>
+        <p id="audio-error" class="notice danger" role="alert" hidden></p>
+        <article class="card audio-master">
+          <div class="card-heading">
+            <div class="row">
+              <h2><svg class="icon" aria-hidden="true"><use href="#i-headphones"/></svg>总控与焦点联动</h2>
+              <span id="audio-output" class="pill pill-muted">Windows 播放设备</span>
+              <span id="audio-status" class="pill pill-muted">待机</span>
+            </div>
+            <label class="switch"><input id="audio-enabled" type="checkbox" role="switch" disabled/><span class="switch-track"></span><span>启用音频汇聚</span></label>
+          </div>
+          <p id="audio-playback-error" class="notice warn" role="status" hidden></p>
+          <div class="audio-controls">
+            <div class="audio-level">
+              <label class="range-field"><span>主音量<output id="audio-master-value" for="audio-master">100%</output></span>
+                <input type="range" min="0" max="150" value="100" id="audio-master" aria-label="主音量" disabled/>
+              </label>
+              <button id="audio-master-mute" type="button" class="btn audio-mute" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-mute"/></svg>总静音</button>
+            </div>
+            <div class="field">目标缓冲
+              <div id="audio-buffer" class="segments mono" role="group" aria-label="目标缓冲">
+                <button type="button" data-ms="15" disabled>15ms</button>
+                <button type="button" data-ms="20" disabled>20ms</button>
+                <button type="button" data-ms="30" disabled>30ms</button>
+                <button type="button" data-ms="50" disabled>50ms</button>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer audio-focus">
+            <label class="switch"><input id="audio-follow" type="checkbox" role="switch" disabled/><span class="switch-track"></span><span>跟随 KVM 焦点压低非焦点设备</span></label>
+            <label class="row">压低至
+              <select id="audio-duck" disabled>
+                <option value="0">0% 静音</option><option value="15">15%</option><option value="20">20%</option>
+                <option value="35">35%</option><option value="50">50%</option>
+              </select>
+            </label>
+            <label class="check-row"><input id="audio-duck-local" type="checkbox" disabled/>焦点在本机时同样压低远端</label>
+          </div>
+        </article>
+        <section class="device-section" aria-labelledby="audio-channels">
+          <div class="section-heading">
+            <h2 id="audio-channels"><svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg>设备独立混音通道</h2>
+            <p>停止接入或连接断开后，远端自动恢复外放。</p>
+          </div>
+          <p id="audio-empty" class="notice">正在读取设备…</p>
+          <div id="audio-grid" class="device-grid"></div>
+        </section>
+      </section>
+
+      <section id="panel-tools" class="panel" role="tabpanel" aria-labelledby="tab-tools" hidden>
+        <div class="tools-grid">
+          <article class="card wide">
+            <div class="card-heading"><div><h2><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>文件传输</h2></div><button type="button" id="transfers-refresh" class="btn">刷新传输记录</button></div>
+            <div class="upload-layout">
+              <label class="field">接收设备<select id="upload-target"></select></label>
+              <button type="button" id="file-dropzone" class="dropzone" disabled><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span>拖放文件或<strong>点击选择</strong></span><small>直接发送到所选设备，无需审批</small></button>
+              <input type="file" id="file-picker" multiple hidden />
+            </div>
+            <p id="upload-status" class="muted" role="status"></p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>传输编号</th><th>方向</th><th>目标</th><th>状态</th><th>进度</th><th>速率</th><th>保存路径 / 错误</th></tr></thead>
+                <tbody id="transfers-tbody"><tr><td colspan="7" class="empty">暂无传输记录</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-heading"><div><h2><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg>跨设备剪贴板</h2></div></div>
+            <label class="field">目标设备<select id="clip-device"></select></label>
+            <label class="field spaced">文本内容<textarea id="clip-text" rows="4" placeholder="粘贴文本，或读取目标设备的剪贴板"></textarea></label>
+            <div class="row form-actions"><button type="button" id="clip-get" class="btn">读取文本</button><button type="button" id="clip-png" class="btn">预览 PNG</button><button type="button" id="clip-set" class="btn primary">推送文本</button></div>
+            <p id="clip-meta" class="muted" role="status"></p>
+            <img id="clip-img" class="preview" alt="剪贴板图片预览" hidden />
+          </article>
+
+          <article class="card">
+            <div class="card-heading"><div><h2><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>远程命令与截屏</h2></div></div>
+            <label class="field">目标设备<select id="tools-device"></select></label>
+            <form id="exec-form" class="spaced">
+              <label class="field">命令<input name="cmd" class="mono" placeholder="输入要在目标设备执行的命令" required autocomplete="off" /></label>
+              <div class="row form-actions"><button type="submit" class="btn primary">执行命令</button><button type="button" id="screen-capture" class="btn">获取截屏</button><a id="screen-download" class="btn" download="lanx-screenshot.png" hidden>下载 PNG</a></div>
+            </form>
+            <p id="exec-meta" class="muted" role="status"></p>
+            <pre id="exec-output" class="output" hidden></pre>
+            <p id="screen-meta" class="muted" role="status"></p>
+            <img id="screen-preview" class="preview" alt="目标设备截屏" hidden />
+          </article>
+
+          <article class="card wide">
+            <div class="card-heading">
+              <div><h2><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg>实时输入遥测</h2></div>
+              <div class="row">
+                <button type="button" id="telemetry-toggle" class="btn" aria-pressed="false">订阅实时流</button>
+                <label class="row">测试目标 <select id="telemetry-device" aria-label="合成测试目标"></select></label>
+                <button type="button" id="telemetry-test" class="btn" disabled>合成测试</button>
+                <button type="button" id="telemetry-clear" class="btn quiet">清空记录</button>
+              </div>
+            </div>
+            <dl class="kpis">
+              <div><dt>输入事件</dt><dd id="kpi-events">0</dd></div>
+              <div><dt>平均增益</dt><dd id="kpi-mean-gain">—</dd></div>
+              <div><dt>最大增益</dt><dd id="kpi-max-gain">—</dd></div>
+              <div><dt>P50 单程延迟</dt><dd id="kpi-p50">—</dd></div>
+              <div><dt>应答丢失率</dt><dd id="kpi-loss">—</dd></div>
+            </dl>
+            <div class="table-wrap live-table">
+              <table class="data-table">
+                <thead><tr><th>序号</th><th>类型</th><th>原始输入</th><th>转换后</th><th>映射规则</th><th>单程延迟</th></tr></thead>
+                <tbody id="telemetry-tbody"><tr><td colspan="6" class="empty">暂无输入事件</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="card wide">
+            <div class="card-heading"><div><h2><svg class="icon" aria-hidden="true"><use href="#i-log"/></svg>WebSocket 事件日志</h2></div><span id="event-count" class="pill pill-muted">0 条</span></div>
+            <div class="table-wrap live-table">
+              <table class="data-table">
+                <thead><tr><th>时间</th><th>事件</th><th>数据</th></tr></thead>
+                <tbody id="event-log"><tr><td colspan="3" class="empty">暂无事件</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="toast-container" class="toasts" aria-live="polite"></div>
+</body>
+</html>
